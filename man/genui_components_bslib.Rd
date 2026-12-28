@@ -23,6 +23,10 @@ Shiny speed with no LLM round trip). Pass the result to
 \code{\link[=genui_catalog]{genui_catalog()}}, optionally alongside your own components.
 }
 \details{
+The Markdown card shows text that the model wrote. The browser formats it
+with shinychat, which sanitizes raw HTML in it, as it does for the model's
+messages in the chat.
+
 When \code{data} is supplied, column arguments become enums of the actual
 column names, so a hallucinated column is a schema violation the model
 must correct. Each component also validates columns against the live

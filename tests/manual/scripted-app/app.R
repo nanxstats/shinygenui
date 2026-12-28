@@ -54,6 +54,29 @@ turns <- list(
       tool_call("value_box", title = "Weight", column = probe("error"), agg = "mean")
     ),
     "The box could not be added."
+  ),
+  list(
+    # markdown_card renders its text on the canvas. The text is markdown with
+    # raw HTML, an image whose error handler would run a script, and a link
+    # that would run a script.
+    list(
+      tool_call(
+        "markdown_card",
+        title = "Note",
+        text = paste(
+          "The **average** is 20.09 mpg.",
+          probe("card"),
+          "<img src=\"x\" onerror=\"window.cardProbe = 1\">",
+          "[link](javascript:window.cardProbe=2)",
+          sep = "\n\n"
+        )
+      )
+    ),
+    "Added a note."
+  ),
+  list(
+    list(tool_call("update_component", id = "c4", args = "{\"text\": \"Now *revised*.\"}")),
+    "Revised the note."
   )
 )
 

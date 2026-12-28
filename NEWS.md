@@ -33,6 +33,18 @@
   updates used to appear under the title of the first one, such as "Canvas:
   updated c1", and the calls inside a group all looked the same (#31).
 
+## Starter components
+
+- `markdown_card` now sanitizes its text. It rendered the text with
+  `shiny::markdown()`, which passes raw HTML through, so HTML written by the
+  model was inserted into the page and an event handler in it could run a
+  script. The browser now formats the text with shinychat, which removes
+  frames, scripts, event handlers, and script links, as it does for the
+  model's messages in the chat. Markdown is formatted as before, and code
+  blocks gain syntax highlighting and a copy button (#32).
+- `?genui_component` has a new section, "Text from the model", on rendering
+  arguments safely in your own components (#32).
+
 ## Dependencies
 
 - Require shinychat >= 0.5.1, which sanitizes raw HTML in the model's
