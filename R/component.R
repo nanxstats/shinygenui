@@ -21,6 +21,16 @@
 #' An optional argument that the model omitted or set to null is absent from
 #' `args`, so test for it with [is.null()].
 #'
+#' @section Text from the model:
+#' The strings in `args` are written by the model, and the model may repeat
+#' text that it read from the data or from the user. Treat them as untrusted.
+#' htmltools escapes a string that you place in a tag, which is safe. Do not
+#' pass an argument to [htmltools::HTML()] or [shiny::markdown()]: both put
+#' raw HTML from the string into the page, where it can run scripts. To
+#' render an argument as Markdown, pass it as a plain string to
+#' [shinychat::output_markdown_stream()], which sanitizes it in the browser.
+#' The Markdown card of [genui_components_bslib()] does this.
+#'
 #' @param name Tool name the model sees. A snake_case string: lowercase
 #'   letters, digits, and underscores, starting with a letter. Must be unique
 #'   within a catalog and must not collide with the built-in lifecycle tools
@@ -38,7 +48,8 @@
 #' @param ui `function(id, args)` returning an [htmltools::tag()] (or tag
 #'   list). `id` is the fully namespaced module id for this instance; use
 #'   `shiny::NS(id)` to namespace any embedded inputs and outputs. `args` is
-#'   the validated argument list; see the "Argument values" section.
+#'   the validated argument list; see the "Argument values" section and the
+#'   "Text from the model" section.
 #' @param server Optional `function(id, args, data)` that calls
 #'   [shiny::moduleServer()] to wire outputs and embedded inputs. `data` is
 #'   the reactive passed to [genui_server()]. If the module creates

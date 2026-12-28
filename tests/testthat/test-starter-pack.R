@@ -56,7 +56,7 @@ test_that("component ui functions produce tags", {
   card <- catalog$markdown_card$ui("g-c2", list(title = "Note", text = "**hi**"))
   html <- as.character(card)
   expect_match(html, "Note", fixed = TRUE)
-  expect_match(html, "<strong>hi</strong>", fixed = TRUE)
+  expect_match(html, "g-c2-text", fixed = TRUE)
 
   hist <- catalog$histogram$ui("g-c3", list(column = "hp", bins = 100L))
   html <- as.character(hist)
@@ -64,6 +64,38 @@ test_that("component ui functions produce tags", {
   # initial bins are clamped into the slider range
   expect_match(html, 'data-max="60"', fixed = TRUE)
   expect_match(html, 'data-from="60"', fixed = TRUE)
+})
+
+test_that("markdown_card passes its text to the browser as untrusted content", {
+  # The browser formats the markdown and sanitizes raw HTML in it. shinychat
+  # does that for a plain string, which it marks as untrusted.
+  catalog <- genui_catalog(genui_components_bslib(data = mtcars))
+  stream_of <- function(text) {
+    card <- catalog$markdown_card$ui("g-c2", list(text = text))
+    found <- htmltools::tagQuery(card)$find("shiny-markdown-stream")$selectedTags()
+    expect_length(found, 1)
+    found[[1]]
+  }
+  segments_of <- function(stream) {
+    jsonlite::fromJSON(
+      htmltools::tagGetAttribute(stream, "content-segments"),
+      simplifyVector = FALSE
+    )
+  }
+
+  payload <- "**hi** <img src=\"x\" onerror=\"alert(1)\">"
+  stream <- stream_of(payload)
+  expect_identical(htmltools::tagGetAttribute(stream, "content-type"), "markdown")
+  expect_identical(htmltools::tagGetAttribute(stream, "content-trusted"), "false")
+  expect_identical(segments_of(stream), list(list(text = payload, trusted = FALSE)))
+  # The page holds the text only in attributes, where it is escaped.
+  expect_no_match(as.character(stream), "<img", fixed = TRUE)
+
+  # Text marked as HTML, which a hand-written trace could hold, is not
+  # trusted either.
+  stream <- stream_of(htmltools::HTML(payload))
+  expect_identical(htmltools::tagGetAttribute(stream, "content-trusted"), "false")
+  expect_identical(segments_of(stream), list(list(text = payload, trusted = FALSE)))
 })
 
 test_that("starter components render server-side inside the engine", {

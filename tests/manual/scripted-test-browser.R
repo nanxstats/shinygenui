@@ -1,8 +1,9 @@
 # Scripted browser test: checks how the chat displays tool calls and text
-# from the model. A script takes the place of the model (see
-# scripted-app/app.R), so there is no LLM, API key, or network. The checks
-# cover behavior that lives in shinychat's JavaScript, which testthat cannot
-# see. Run it when shinychat or ellmer changes. Needs Google Chrome.
+# from the model, and how markdown_card renders text from the model on the
+# canvas. A script takes the place of the model (see scripted-app/app.R), so
+# there is no LLM, API key, or network. The checks cover behavior that lives
+# in shinychat's JavaScript, which testthat cannot see. Run it when shinychat
+# or ellmer changes. Needs Google Chrome.
 # Run from the package root: Rscript tests/manual/scripted-test-browser.R
 
 stopifnot(file.exists("DESCRIPTION"))
@@ -141,6 +142,43 @@ pass(
   shows_html("#chat .shiny-tool-result__result") &&
     shows_html("#chat .shiny-tool-result__request"),
   "the error and the failed call show the HTML as text"
+)
+
+# Turn 4: markdown_card renders text from the model on the canvas. The text
+# has markdown, raw HTML, an image with an error handler, and a script link.
+send("Add a note.")
+wait_for_chat_text("Added a note.")
+note <- "#canvas-canvas [data-genui-component=markdown_card]"
+wait_for_element <- function(selector) {
+  app$wait_for_js(sprintf(
+    "!!document.querySelector(%s)",
+    jsonlite::toJSON(selector, auto_unbox = TRUE)
+  ), timeout = 30000)
+}
+wait_for_element(paste(note, "strong"))
+Sys.sleep(2)
+pass(
+  identical(texts(paste(note, "strong")), "average"),
+  "the note card formats markdown"
+)
+pass(
+  in_page("#card-b") && !in_page("#card-frame") &&
+    !in_page(paste(note, "[onerror]")),
+  "the note card removes frames and event handlers from raw HTML"
+)
+pass(
+  is.null(app$get_js("window.cardProbe ?? null")) &&
+    !in_page(paste(note, "a[href^=javascript]")),
+  "the note card runs no script from an event handler or a link"
+)
+
+# Turn 5: an update replaces the note in place.
+send("Revise the note.")
+wait_for_chat_text("Revised the note.")
+wait_for_element(paste(note, "em"))
+pass(
+  identical(texts(paste(note, ".card-body")), "Now revised."),
+  "an updated note card shows only its new text"
 )
 
 app$stop()

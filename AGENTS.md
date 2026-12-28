@@ -23,10 +23,11 @@ document and must be updated whenever the architecture changes.
   `readRenviron(".env")`, never commit or print it, and do not add model or
   reasoning effort fallbacks to the live tests.
 - `tests/manual/scripted-test-browser.R` checks how the chat displays tool
-  calls and text from the model. A script replaces the model, so it needs
+  calls and text from the model, and that `markdown_card` sanitizes its
+  text on the canvas. A script replaces the model, so it needs
   Chrome but no LLM or key. testthat does not run it. Run it whenever
   shinychat or ellmer changes, and when you change how tool results are
-  displayed.
+  displayed or how a component renders text from the model.
 
 ## Architecture invariants (do not break)
 
@@ -63,6 +64,10 @@ document and must be updated whenever the architecture changes.
   wording and component names, and they name the operation, not one
   instance, because shinychat shows a group of calls under one title. The
   instance id is the `label`.
+- A component never turns an argument into trusted HTML. Arguments are text
+  from the model, so do not pass one to `htmltools::HTML()` or
+  `shiny::markdown()`. `markdown_card` passes its text as a plain string to
+  `shinychat::output_markdown_stream()`, which sanitizes it in the browser.
 - One ellmer `Chat` per Shiny session. Component `description`s and
   `inst/prompts/system.md` are part of the product. Edit them with care.
 

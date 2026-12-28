@@ -36,7 +36,8 @@ column names of the active dataset.}
 \item{ui}{\verb{function(id, args)} returning an \code{\link[htmltools:tag]{htmltools::tag()}} (or tag
 list). \code{id} is the fully namespaced module id for this instance; use
 \code{shiny::NS(id)} to namespace any embedded inputs and outputs. \code{args} is
-the validated argument list; see the "Argument values" section.}
+the validated argument list; see the "Argument values" section and the
+"Text from the model" section.}
 
 \item{server}{Optional \verb{function(id, args, data)} that calls
 \code{\link[shiny:moduleServer]{shiny::moduleServer()}} to wire outputs and embedded inputs. \code{data} is
@@ -85,6 +86,18 @@ call came from the model, from \code{update_component}, or from
 
 An optional argument that the model omitted or set to null is absent from
 \code{args}, so test for it with \code{\link[=is.null]{is.null()}}.
+}
+
+\section{Text from the model}{
+
+The strings in \code{args} are written by the model, and the model may repeat
+text that it read from the data or from the user. Treat them as untrusted.
+htmltools escapes a string that you place in a tag, which is safe. Do not
+pass an argument to \code{\link[htmltools:HTML]{htmltools::HTML()}} or \code{\link[shiny:markdown]{shiny::markdown()}}: both put
+raw HTML from the string into the page, where it can run scripts. To
+render an argument as Markdown, pass it as a plain string to
+\code{\link[shinychat:output_markdown_stream]{shinychat::output_markdown_stream()}}, which sanitizes it in the browser.
+The Markdown card of \code{\link[=genui_components_bslib]{genui_components_bslib()}} does this.
 }
 
 \examples{

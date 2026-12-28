@@ -6,6 +6,10 @@
 #' Shiny speed with no LLM round trip). Pass the result to
 #' [genui_catalog()], optionally alongside your own components.
 #'
+#' The Markdown card shows text that the model wrote. The browser formats it
+#' with shinychat, which sanitizes raw HTML in it, as it does for the model's
+#' messages in the chat.
+#'
 #' When `data` is supplied, column arguments become enums of the actual
 #' column names, so a hallucinated column is a schema violation the model
 #' must correct. Each component also validates columns against the live
@@ -197,9 +201,25 @@ component_markdown_card <- function() {
     ui = function(id, args) {
       bslib::card(
         if (!is.null(args$title)) bslib::card_header(args$title),
-        bslib::card_body(shiny::markdown(args$text))
+        bslib::card_body(untrusted_markdown(shiny::NS(id, "text"), args$text))
       )
     }
+  )
+}
+
+# Markdown written by the model. `shiny::markdown()` would pass raw HTML in
+# the text through to the page, where an event handler in it could run a
+# script. shinychat treats a plain string as untrusted content: the browser
+# formats the markdown and sanitizes raw HTML, as it does for the model's
+# messages in the chat. A string marked with `htmltools::HTML()` would be
+# trusted, and `as.character()` removes that mark.
+untrusted_markdown <- function(id, text) {
+  shinychat::output_markdown_stream(
+    id,
+    content = as.character(text),
+    content_type = "markdown",
+    auto_scroll = FALSE,
+    width = "100%"
   )
 }
 

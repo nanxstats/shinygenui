@@ -43,6 +43,7 @@ This test does not talk to an LLM and needs no `.env` file. A script in
 `scripted-app/app.R` takes the place of the model and calls the real tools,
 and headless Chrome renders the chat. It checks what only a browser can
 show: that shinychat sanitizes raw HTML in the model's text, that a tool
-result or a tool error shows text from the model as plain text, and how
-activity rows are titled and labelled. Run it when shinychat or ellmer
-changes. It needs Google Chrome and the shinytest2 + chromote packages.
+result or a tool error shows text from the model as plain text, how
+activity rows are titled and labelled, and that `markdown_card` sanitizes
+its text on the canvas. Run it when shinychat or ellmer changes. It needs
+Google Chrome and the shinytest2 + chromote packages.
