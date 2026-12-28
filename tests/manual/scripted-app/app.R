@@ -1,6 +1,6 @@
 # App driven by scripted-test-browser.R. A script takes the place of the
-# model: `stream_async()` yields text, tool requests, and the results of the
-# real shinygenui tools, in the order ellmer yields them for
+# model: `stream_async()` yields text, tool requests, and the results or
+# errors of the real shinygenui tools, in the order ellmer yields them for
 # `stream = "content"`. No LLM, API key, or network is involved.
 # shinytest2 runs this with the app directory as the working directory, so
 # the package root is three levels up.
@@ -47,6 +47,13 @@ turns <- list(
       tool_call("update_component", id = "c2", args = "{\"title\": \"**Peak** HP\"}")
     ),
     paste("Renamed both boxes.", probe("message"), "Finished.")
+  ),
+  list(
+    # This call fails, and the error message repeats the rejected value.
+    list(
+      tool_call("value_box", title = "Weight", column = probe("error"), agg = "mean")
+    ),
+    "The box could not be added."
   )
 )
 
@@ -74,7 +81,11 @@ scripted_stream <- coro::async_generator(function(chat, steps) {
     }
     await(coro::async_sleep(0.5))
     for (i in seq_along(step)) {
-      result <- do.call(tools[[step[[i]]$name]], step[[i]]$arguments)
+      # Like ellmer, turn an error from a tool into an error result.
+      result <- tryCatch(
+        do.call(tools[[step[[i]]$name]], step[[i]]$arguments),
+        error = function(e) ellmer::ContentToolResult(error = e)
+      )
       attr(result, "request") <- requests[[i]]
       yield(result)
     }

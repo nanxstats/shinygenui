@@ -14,12 +14,13 @@ display_of <- function(result) {
 
 # The block shinychat sends to the browser for a result. shinychat needs the
 # request the result answers, which ellmer attaches during a real call.
-chat_block <- function(result) {
+chat_block <- function(result, name = "not_used", arguments = list(), tool = NULL) {
   withr::local_options(shinychat.tool_display = "rich")
   attr(result, "request") <- ellmer::ContentToolRequest(
     id = "call_1",
-    name = "not_used",
-    arguments = list()
+    name = name,
+    arguments = arguments,
+    tool = tool
   )
   shinychat::contents_shinychat(result)
 }
@@ -82,11 +83,44 @@ test_that("the title names the operation and the label names the instance", {
 })
 
 test_that("clearing the canvas has no label", {
-  registry <- GenuiRegistry$new()
-  plan_result(registry, "value_box", list(title = "A", column = "mpg"))
-  plan_result(registry, "value_box", list(title = "B", column = "hp"))
-  # A clear plan has `ids` but no `id`; `plan$id` would partially match it.
-  cleared <- display_of(plan_result(registry, "clear_canvas"))
-  expect_identical(cleared$title, "Cleared canvas")
-  expect_false("label" %in% names(cleared))
+  # A clear plan has `ids` but no `id`, and `plan$id` would partially match
+  # it. One cleared instance would then become the label. Several would be an
+  # invalid label, which shinychat drops with a warning.
+  for (n in 1:2) {
+    registry <- GenuiRegistry$new()
+    for (i in seq_len(n)) {
+      plan_result(registry, "value_box", list(title = "A", column = "mpg"))
+    }
+    expect_no_warning(
+      cleared <- display_of(plan_result(registry, "clear_canvas"))
+    )
+    expect_identical(cleared$title, "Cleared canvas")
+    expect_false("label" %in% names(cleared))
+  }
+})
+
+test_that("an error that repeats text from the model is shown as code", {
+  # An error message quotes the value it rejects. ellmer builds the result
+  # from the condition, so it has no display, and shinychat falls back to
+  # the title of the tool and shows the message as code.
+  payload <- "<iframe src=x>"
+  args <- list(title = "A", column = payload)
+  error <- tryCatch(
+    genui_dispatch(test_catalog(), genui_call("value_box", args), empty_state()),
+    error = function(e) e
+  )
+  expect_s3_class(error, "genui_dispatch_error")
+
+  tools <- shinygenui:::compile_tools(test_catalog(), engine = NULL)
+  block <- chat_block(
+    ellmer::ContentToolResult(error = error),
+    name = "value_box",
+    arguments = args,
+    tool = tools[[1]]
+  )
+  expect_identical(block$status, "error")
+  expect_match(block$value, payload, fixed = TRUE)
+  expect_identical(block$value_type, "code")
+  expect_identical(block$title, "Rendering value_box")
+  expect_null(block$label)
 })

@@ -120,3 +120,7 @@ document and must be updated whenever the architecture changes.
   may be absent.
 - shinytest2 refuses to run without `NOT_CRAN=true` (scripts may
   `Sys.setenv` it themselves).
+- The scripts in `tests/manual/` run at the top level of `Rscript`, where
+  `on.exit()` never fires. They do not need it for cleanup: when a script
+  stops on an error, such as a timeout in `wait_for_js()`, R exits and
+  takes the Shiny process and Chrome with it.

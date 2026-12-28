@@ -247,8 +247,12 @@ which shinychat shows as plain text, and builds every result with one
 helper, `tool_display()`. Titles contain only fixed wording and component
 names, which `genui_component()` restricts to lowercase letters, digits,
 and underscores. The `label` is an instance id, and shinychat shows it as
-plain text too. Tool errors use shinychat's default display, which is a code
-block inside sanitized content.
+plain text too.
+
+A tool error has no display of its own, because ellmer builds the result
+from the R condition. Its message quotes the value that dispatch rejected.
+shinychat shows the failed call and the message as code blocks inside
+sanitized content, under the title from the tool's definition.
 
 This covers the chat only. On the canvas, each component's `ui` function
 decides how its arguments are rendered. htmltools escapes text by default.

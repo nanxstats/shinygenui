@@ -94,6 +94,10 @@ pass(
 )
 
 click_all(paste0(group_rows, "[aria-expanded=false]"))
+pass(
+  identical(texts(call_rows), c("c1", "c2", "c1", "c2")),
+  "the calls in a group of updates are labelled with their instance ids"
+)
 click_all(paste0(call_rows, "[aria-expanded=false]"))
 bodies <- texts("#chat .shiny-tool-result__result")
 pass(length(bodies) == 5, "every tool result is open for inspection")
@@ -113,6 +117,30 @@ rows <- texts(group_rows)
 pass(
   grepl("^Updat(ed|ing) component", rows[3]) && !grepl("c[0-9]", rows[3]),
   "a group of updates is not titled with one instance id"
+)
+
+# Turn 3: a call fails. The error message quotes the rejected value, which
+# is raw HTML, and shinychat shows the failed call next to it.
+send("Add a box for weight.")
+wait_for_chat_text("could not be added.")
+Sys.sleep(1)
+rows <- texts(group_rows)
+pass(
+  length(rows) == 4 && grepl("^Rendering value_box ?failed$", rows[4]),
+  "a failed call keeps the title of its tool and is marked as failed"
+)
+click_all(paste0(group_rows, "[aria-expanded=false]"))
+pass(
+  !in_page("#chat #error-b") && !in_page("#chat #error-frame"),
+  "HTML in a tool error is not rendered"
+)
+shows_html <- function(selector) {
+  any(grepl("<iframe id=error-frame", texts(selector), fixed = TRUE))
+}
+pass(
+  shows_html("#chat .shiny-tool-result__result") &&
+    shows_html("#chat .shiny-tool-result__request"),
+  "the error and the failed call show the HTML as text"
 )
 
 app$stop()

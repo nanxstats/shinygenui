@@ -39,9 +39,9 @@ chat_text <- function() {
 shell_count <- function() {
   app$get_js('document.querySelectorAll("#canvas-canvas .genui-shell").length')
 }
-# shinychat shows the tool calls as activity rows. A settled row carries the
-# result title; a row for a single call ends with the result label, which is
-# the instance id.
+# shinychat shows the tool calls as activity rows. The settled row of a
+# single call carries the result title and ends with the result label, which
+# is the instance id. The checks below only read rows of single calls.
 tool_rows <- function() {
   unlist(app$get_js(
     'Array.from(document.querySelectorAll("#chat .shiny-chat-tool-group__row")).map(e => e.innerText.replace(/\\s+/g, " "))'
