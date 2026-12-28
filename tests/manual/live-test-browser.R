@@ -1,8 +1,9 @@
 # Live browser test: drives the real app (shinychat::chat_server loop) in
 # headless Chrome via shinytest2. Validates the greeting, the ExtendedTask +
 # stream_async + chat_append path, progressive insertUI with dependency
-# hoisting (plots actually render), and the embedded slider re-rendering
-# with zero chat traffic. Needs Google Chrome.
+# hoisting (plots actually render), the tool activity rows in the chat, and
+# the embedded slider re-rendering with zero chat traffic. Needs Google
+# Chrome.
 # Run from the package root: Rscript tests/manual/live-test-browser.R
 
 stopifnot(file.exists("DESCRIPTION"))
@@ -38,6 +39,14 @@ chat_text <- function() {
 shell_count <- function() {
   app$get_js('document.querySelectorAll("#canvas-canvas .genui-shell").length')
 }
+# shinychat shows the tool calls as activity rows. The settled row of a
+# single call carries the result title and ends with the result label, which
+# is the instance id. The checks below only read rows of single calls.
+tool_rows <- function() {
+  unlist(app$get_js(
+    'Array.from(document.querySelectorAll("#chat .shiny-chat-tool-group__row")).map(e => e.innerText.replace(/\\s+/g, " "))'
+  ))
+}
 
 # Greeting arrives through shinychat's welcome message API (no LLM call).
 app$wait_for_js('(document.querySelector("#chat .shiny-chat-messages")?.textContent ?? "").includes("mtcars")', timeout = 30000)
@@ -56,6 +65,9 @@ pass(grepl("20", box_text), "value box shows the computed average mpg (~20.09)")
 
 app$wait_for_js('(document.querySelector("#chat .shiny-chat-messages")?.textContent ?? "").length > 60', timeout = 60000)
 pass(TRUE, "assistant reply streamed into the chat")
+
+app$wait_for_js('["Rendered scatter_plot", "Rendered value_box"].every(title => Array.from(document.querySelectorAll("#chat .shiny-chat-tool-group__row")).some(e => e.innerText.includes(title)))', timeout = 30000)
+pass(TRUE, "tool activity rows settle with the result titles")
 
 # Turn 2: interactive histogram.
 send("Add a histogram of hp.")
@@ -93,6 +105,13 @@ repeat {
   if (now == chat_before) break
   chat_before <- now
 }
+
+instance_id <- sub("^canvas-(c[0-9]+)-bins$", "\\1", slider_id)
+rows <- tool_rows()
+pass(
+  any(grepl("Rendered histogram", rows, fixed = TRUE) & grepl(instance_id, rows, fixed = TRUE)),
+  "the histogram's activity row is labelled with its instance id"
+)
 
 # Drag the slider: plot must re-render with NO chat/LLM traffic.
 inputs <- list(9L)

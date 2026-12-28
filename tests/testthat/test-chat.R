@@ -28,7 +28,9 @@ test_that("chat input forwards text and attachment content in the caller's names
     "Show mpg vs hp",
     list("Show mpg vs hp"),
     list("Describe this image", ellmer::content_image_url("https://example.invalid/image.png")),
-    list(ellmer::ContentText("Attachment-only content"))
+    list(ellmer::ContentText("Attachment-only content")),
+    # A text file, as shinychat has attached it since 0.5.1. "aGVsbG8=" is "hello".
+    list("Summarize this file", ellmer::content_document_url("data:text/plain;base64,aGVsbG8="))
   )) {
     calls <- list()
     messages <- list()

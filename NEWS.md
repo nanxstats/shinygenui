@@ -20,13 +20,30 @@
   of as an invalid `NA`. Errors quote a rejected value as JSON, so arrays,
   objects, and nulls remain recognizable to the model (#29).
 
+## Chat integration
+
+- Tool results in the chat are now shown as plain text. They were passed to
+  shinychat as markdown, which shinychat renders as trusted HTML, and the
+  result of `update_component` repeats the arguments that the model supplied.
+  HTML in an argument was therefore inserted into the chat, and markdown
+  characters in an argument were formatted away (#31).
+- The title of a tool result now names the operation, such as "Rendered
+  value_box" or "Updated component", and the instance id is shown as its
+  label. shinychat shows several calls to one tool as a group. A group of
+  updates used to appear under the title of the first one, such as "Canvas:
+  updated c1", and the calls inside a group all looked the same (#31).
+
 ## Dependencies
 
-- Tested with ellmer 0.5.2. The ellmer requirement remains >= 0.4.1.
-  Since ellmer 0.5.1, `chat_openai_compatible()` and most providers built on
-  it no longer use strict tool schemas, so the model can omit required
-  arguments or send values outside an enum. shinygenui validates every call
-  itself and returns such mistakes to the model as tool errors (#29).
+- Require shinychat >= 0.5.1, which sanitizes raw HTML in the model's
+  messages by removing frames, scripts, and event handlers. shinychat 0.5.1
+  requires ellmer >= 0.5.0, so the ellmer requirement is raised to match
+  (#31).
+- Tested with ellmer 0.5.2. Since ellmer 0.5.1, `chat_openai_compatible()`
+  and most providers built on it no longer use strict tool schemas, so the
+  model can omit required arguments or send values outside an enum.
+  shinygenui validates every call itself and returns such mistakes to the
+  model as tool errors (#29).
 
 # shinygenui 0.2.0
 

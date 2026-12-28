@@ -41,6 +41,12 @@ test_that("get_canvas_state reports instances and embedded input values", {
 
       # reads are not part of the spec of record
       expect_length(engine$registry$trace(), 1)
+
+      # the chat shows a plain-text summary, not the state the model reads
+      display <- attr(engine$canvas_state(), "extra", exact = TRUE)$display
+      expect_identical(display$title, "Read canvas state")
+      expect_identical(display$text, "Read 1 instance(s).")
+      expect_false(any(c("html", "markdown") %in% names(display)))
     }
   )
 })

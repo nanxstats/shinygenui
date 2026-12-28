@@ -32,7 +32,9 @@ the chat loop yourself.}
 
 \item{greeting}{Optional markdown welcome message, shown while the chat
 is empty and dismissed after the first user message (only used when
-\code{chat_id} is set). It is display-only and never sent to the model.}
+\code{chat_id} is set). It is display-only and never sent to the model.
+shinychat renders it as trusted content, including any raw HTML, so do
+not build it from text that you do not control.}
 
 \item{system_prompt}{System prompt to install on \code{chat}. Defaults to
 \code{\link[=genui_prompt]{genui_prompt()}} of the catalog; use \code{genui_prompt(catalog, context = ...)} to add app context, or pass any string to take full control.}
