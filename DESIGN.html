@@ -123,16 +123,23 @@
 <li>Every Shiny session must create its own ellmer <code>Chat</code>. Sharing a <code>Chat</code> between sessions would mix conversation history and tool functions from different users.</li>
 </ul><div class="section level3">
 <h3 id="shinychat-integration">shinychat integration<a class="anchor" aria-label="anchor" href="#shinychat-integration"></a></h3>
-<p>The package requires shinychat &gt;= 0.5.0 and uses <code>chat_ui()</code> with <code>chat_server()</code>. There is one set of chat observers, owned by shinychat.</p>
+<p>The package requires shinychat &gt;= 0.5.1 and uses <code>chat_ui()</code> with <code>chat_server()</code>. There is one set of chat observers, owned by shinychat. shinychat 0.5.1 in turn requires ellmer &gt;= 0.5.0.</p>
 <ul><li>
 <strong>Input and cancellation</strong>: <code>chat_server()</code> enables the stop button and attachments automatically unless the UI opts out. Attachment-enabled submissions are lists of text and ellmer content objects; shinychat splices these into the model call. Attachments are model context and do not replace component <code>data</code>. Apps can disable uploads with <code>chat_ui(allow_attachments = FALSE)</code> or restrict them with a MIME allow-list.</li>
 <li>
 <strong>Greetings</strong>: <code>genui_server(greeting = )</code> supplies a static welcome message through shinychat’s greeting API. It is display-only and is dismissed after the first user message, rather than becoming a transcript entry. Empty greetings are omitted.</li>
 <li>
-<strong>Tool results</strong>: <code>tool_result_display()</code> builds the display metadata in the <code>extra</code> property of <code>ContentToolResult</code>. Tool-definition titles describe work in progress; result titles describe the completed operation. shinychat groups tool activity and shows these titles as supplied.</li>
+<strong>Tool results</strong>: <code>tool_result_display()</code> builds the display metadata in the <code>extra</code> property of <code>ContentToolResult</code>. The title in a tool’s definition describes work in progress, such as “Rendering value_box”. The title of a result describes the completed operation, such as “Rendered value_box”. shinychat shows several calls to one tool as a group under a single title, which can be the title of the first result. A title therefore names the operation and never one instance. The instance id is the <code>label</code> of the result: it follows the title of a single call and tells the calls in a group apart.</li>
 <li>
-<strong>Example layout</strong>: the mtcars example uses the <code>toolbar_input</code> slot, ordering its prompts above the input. The manual browser test reads <code>.shiny-chat-messages</code> inside the chat container.</li>
-</ul><p>Conversation history is explicitly disabled with <code>history = FALSE</code>. Restoring or branching an ellmer conversation without restoring its canvas and registry would leave the model referring to missing or unrelated instance ids. Supporting history requires coordinating conversation changes with canvas trace replay.</p>
+<strong>Example layout</strong>: the mtcars example uses the <code>toolbar_input</code> slot, ordering its prompts above the input. The manual browser test reads <code>.shiny-chat-messages</code> and the tool activity rows inside the chat container.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="text-from-the-model-in-the-chat">Text from the model in the chat<a class="anchor" aria-label="anchor" href="#text-from-the-model-in-the-chat"></a></h3>
+<p>shinychat decides what is trusted by where content comes from. It sanitizes raw HTML in the model’s messages: it removes frames, scripts, and event handlers, and it stops styles from covering or moving parts of the chat. This is the reason for requiring version 0.5.1, which introduced it. Content that the app supplies is rendered as trusted HTML and is not sanitized. That covers the greeting and, for a tool result, its <code>title</code> and its <code>html</code> or <code>markdown</code> content.</p>
+<p>A tool result can repeat text from the model. The result of <code>update_component</code> lists the current arguments so that the model can read them back. shinygenui therefore passes the body of every result as <code>text</code>, which shinychat shows as plain text, and builds every result with one helper, <code>tool_display()</code>. Titles contain only fixed wording and component names, which <code><a href="reference/genui_component.html">genui_component()</a></code> restricts to lowercase letters, digits, and underscores. The <code>label</code> is an instance id, and shinychat shows it as plain text too.</p>
+<p>A tool error has no display of its own, because ellmer builds the result from the R condition. Its message quotes the value that dispatch rejected. shinychat shows the failed call and the message as code blocks inside sanitized content, under the title from the tool’s definition.</p>
+<p>This covers the chat only. On the canvas, each component’s <code>ui</code> function decides how its arguments are rendered. htmltools escapes text by default.</p>
+<p>Conversation history is explicitly disabled with <code>history = FALSE</code>. Restoring or branching an ellmer conversation without restoring its canvas and registry would leave the model referring to missing or unrelated instance ids. Supporting history requires coordinating conversation changes with canvas trace replay.</p>
 </div>
 </div>
 <div class="section level2">

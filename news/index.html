@@ -49,8 +49,14 @@
 <li>A required argument that the model omits is now reported as missing instead of as an invalid <code>NA</code>. Errors quote a rejected value as JSON, so arrays, objects, and nulls remain recognizable to the model (<a href="https://github.com/nanxstats/shinygenui/issues/29" class="external-link">#29</a>).</li>
 </ul></div>
 <div class="section level3">
+<h3 id="chat-integration-development-version">Chat integration<a class="anchor" aria-label="anchor" href="#chat-integration-development-version"></a></h3>
+<ul><li>Tool results in the chat are now shown as plain text. They were passed to shinychat as markdown, which shinychat renders as trusted HTML, and the result of <code>update_component</code> repeats the arguments that the model supplied. HTML in an argument was therefore inserted into the chat, and markdown characters in an argument were formatted away (<a href="https://github.com/nanxstats/shinygenui/issues/31" class="external-link">#31</a>).</li>
+<li>The title of a tool result now names the operation, such as “Rendered value_box” or “Updated component”, and the instance id is shown as its label. shinychat shows several calls to one tool as a group. A group of updates used to appear under the title of the first one, such as “Canvas: updated c1”, and the calls inside a group all looked the same (<a href="https://github.com/nanxstats/shinygenui/issues/31" class="external-link">#31</a>).</li>
+</ul></div>
+<div class="section level3">
 <h3 id="dependencies-development-version">Dependencies<a class="anchor" aria-label="anchor" href="#dependencies-development-version"></a></h3>
-<ul><li>Tested with ellmer 0.5.2. The ellmer requirement remains &gt;= 0.4.1. Since ellmer 0.5.1, <code>chat_openai_compatible()</code> and most providers built on it no longer use strict tool schemas, so the model can omit required arguments or send values outside an enum. shinygenui validates every call itself and returns such mistakes to the model as tool errors (<a href="https://github.com/nanxstats/shinygenui/issues/29" class="external-link">#29</a>).</li>
+<ul><li>Require shinychat &gt;= 0.5.1, which sanitizes raw HTML in the model’s messages by removing frames, scripts, and event handlers. shinychat 0.5.1 requires ellmer &gt;= 0.5.0, so the ellmer requirement is raised to match (<a href="https://github.com/nanxstats/shinygenui/issues/31" class="external-link">#31</a>).</li>
+<li>Tested with ellmer 0.5.2. Since ellmer 0.5.1, <code>chat_openai_compatible()</code> and most providers built on it no longer use strict tool schemas, so the model can omit required arguments or send values outside an enum. shinygenui validates every call itself and returns such mistakes to the model as tool errors (<a href="https://github.com/nanxstats/shinygenui/issues/29" class="external-link">#29</a>).</li>
 </ul></div>
 </div>
     <div class="section level2">

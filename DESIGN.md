@@ -229,8 +229,9 @@ provides reactive access to the trace.
 
 ### shinychat integration
 
-The package requires shinychat \>= 0.5.0 and uses `chat_ui()` with
+The package requires shinychat \>= 0.5.1 and uses `chat_ui()` with
 `chat_server()`. There is one set of chat observers, owned by shinychat.
+shinychat 0.5.1 in turn requires ellmer \>= 0.5.0.
 
 - **Input and cancellation**: `chat_server()` enables the stop button
   and attachments automatically unless the UI opts out.
@@ -244,13 +245,47 @@ The package requires shinychat \>= 0.5.0 and uses `chat_ui()` with
   dismissed after the first user message, rather than becoming a
   transcript entry. Empty greetings are omitted.
 - **Tool results**: `tool_result_display()` builds the display metadata
-  in the `extra` property of `ContentToolResult`. Tool-definition titles
-  describe work in progress; result titles describe the completed
-  operation. shinychat groups tool activity and shows these titles as
-  supplied.
+  in the `extra` property of `ContentToolResult`. The title in a tool’s
+  definition describes work in progress, such as “Rendering value_box”.
+  The title of a result describes the completed operation, such as
+  “Rendered value_box”. shinychat shows several calls to one tool as a
+  group under a single title, which can be the title of the first
+  result. A title therefore names the operation and never one instance.
+  The instance id is the `label` of the result: it follows the title of
+  a single call and tells the calls in a group apart.
 - **Example layout**: the mtcars example uses the `toolbar_input` slot,
   ordering its prompts above the input. The manual browser test reads
-  `.shiny-chat-messages` inside the chat container.
+  `.shiny-chat-messages` and the tool activity rows inside the chat
+  container.
+
+### Text from the model in the chat
+
+shinychat decides what is trusted by where content comes from. It
+sanitizes raw HTML in the model’s messages: it removes frames, scripts,
+and event handlers, and it stops styles from covering or moving parts of
+the chat. This is the reason for requiring version 0.5.1, which
+introduced it. Content that the app supplies is rendered as trusted HTML
+and is not sanitized. That covers the greeting and, for a tool result,
+its `title` and its `html` or `markdown` content.
+
+A tool result can repeat text from the model. The result of
+`update_component` lists the current arguments so that the model can
+read them back. shinygenui therefore passes the body of every result as
+`text`, which shinychat shows as plain text, and builds every result
+with one helper, `tool_display()`. Titles contain only fixed wording and
+component names, which
+[`genui_component()`](https://nanx.me/shinygenui/reference/genui_component.md)
+restricts to lowercase letters, digits, and underscores. The `label` is
+an instance id, and shinychat shows it as plain text too.
+
+A tool error has no display of its own, because ellmer builds the result
+from the R condition. Its message quotes the value that dispatch
+rejected. shinychat shows the failed call and the message as code blocks
+inside sanitized content, under the title from the tool’s definition.
+
+This covers the chat only. On the canvas, each component’s `ui` function
+decides how its arguments are rendered. htmltools escapes text by
+default.
 
 Conversation history is explicitly disabled with `history = FALSE`.
 Restoring or branching an ellmer conversation without restoring its
