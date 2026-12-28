@@ -54,6 +54,8 @@
 #' @param greeting Optional markdown welcome message, shown while the chat
 #'   is empty and dismissed after the first user message (only used when
 #'   `chat_id` is set). It is display-only and never sent to the model.
+#'   shinychat renders it as trusted content, including any raw HTML, so do
+#'   not build it from text that you do not control.
 #' @param system_prompt System prompt to install on `chat`. Defaults to
 #'   [genui_prompt()] of the catalog; use `genui_prompt(catalog, context =
 #'   ...)` to add app context, or pass any string to take full control.

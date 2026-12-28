@@ -68,11 +68,9 @@ GenuiEngine <- R6::R6Class(
       ellmer::ContentToolResult(
         value = value,
         extra = list(
-          display = shinychat::tool_result_display(
-            title = "Canvas: read state",
-            markdown = sprintf("Read %d instance(s).", length(state)),
-            show_request = FALSE,
-            open = FALSE
+          display = tool_display(
+            title = "Read canvas state",
+            text = sprintf("Read %d instance(s).", length(state))
           )
         )
       )
@@ -267,22 +265,36 @@ plan_tool_result <- function(plan) {
     }
   )
 
+  # shinychat shows a group of calls to one tool under a single title, so the
+  # title names the operation and the label names the instance.
   title <- switch(plan$action,
-    create = sprintf("Canvas: added %s", plan$component),
-    update = sprintf("Canvas: updated %s", plan$id),
-    remove = sprintf("Canvas: removed %s", plan$id),
-    clear = "Canvas: cleared"
+    create = sprintf("Rendered %s", plan$component),
+    update = "Updated component",
+    remove = "Removed component",
+    clear = "Cleared canvas"
   )
 
   ellmer::ContentToolResult(
     value = value,
     extra = list(
-      display = shinychat::tool_result_display(
-        title = title,
-        markdown = value,
-        show_request = FALSE,
-        open = FALSE
-      )
+      # `[[` because `$` would partially match the `ids` of a clear plan.
+      display = tool_display(title = title, text = value, label = plan[["id"]])
     )
+  )
+}
+
+# How a tool result appears in the chat. shinychat sanitizes the model's own
+# text, but it renders the `title`, `html`, and `markdown` of a tool result as
+# trusted HTML. A result can repeat text the model supplied, such as the
+# arguments of an update, so the body is always passed as `text`, which
+# shinychat shows as plain text. The title holds only fixed wording and
+# component names from the catalog. `label` identifies one call in the
+# activity row and is also shown as plain text.
+tool_display <- function(title, text, label = NULL) {
+  shinychat::tool_result_display(
+    title = title,
+    text = text,
+    label = label,
+    show_request = FALSE
   )
 }

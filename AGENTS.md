@@ -22,6 +22,11 @@ document and must be updated whenever the architecture changes.
   `SHINYGENUI_EFFORT`. Git and R builds ignore this file. Load it with
   `readRenviron(".env")`, never commit or print it, and do not add model or
   reasoning effort fallbacks to the live tests.
+- `tests/manual/scripted-test-browser.R` checks how the chat displays tool
+  calls and text from the model. A script replaces the model, so it needs
+  Chrome but no LLM or key. testthat does not run it. Run it whenever
+  shinychat or ellmer changes, and when you change how tool results are
+  displayed.
 
 ## Architecture invariants (do not break)
 
@@ -51,6 +56,13 @@ document and must be updated whenever the architecture changes.
   crash the session. ellmer turns each condition into a tool error using
   `conditionMessage()`, so the message is shown to the model. Make it useful:
   name the invalid value and list the valid choices.
+- Text supplied by the model reaches the chat only as plain text. shinychat
+  sanitizes the model's own messages, but it renders the `title`, `html`,
+  and `markdown` of a tool result as trusted HTML. Build every result with
+  `tool_display()`, which passes the body as `text`. Titles hold only fixed
+  wording and component names, and they name the operation, not one
+  instance, because shinychat shows a group of calls under one title. The
+  instance id is the `label`.
 - One ellmer `Chat` per Shiny session. Component `description`s and
   `inst/prompts/system.md` are part of the product. Edit them with care.
 
@@ -84,12 +96,27 @@ document and must be updated whenever the architecture changes.
 - `shiny::MockShinySession` implements `sendInsertUI`/`sendRemoveUI` as
   functions that warn and do nothing. Full engine paths still run under
   `testServer`; wrap calls in `suppressWarnings()`.
-- shinychat DOM (0.4.x): messages render in `div.shiny-chat-messages`
+- shinychat DOM (0.5.x): messages render in `div.shiny-chat-messages`
   inside `<shiny-chat-container id="...">` (class selector, not element);
   user input arrives as `input$<id>_user_input`, cancel as
-  `input$<id>_cancel`.
+  `input$<id>_cancel`. Each tool activity row is a
+  `button.shiny-chat-tool-group__row`. Inside an expanded group, each call
+  is a `button.shiny-chat-tool-call-row__summary`. A result's body is only
+  in the DOM once its row is expanded.
 - Progressive rendering timing: components land on the canvas while the
   model is still streaming narration. Any assertion that chat is "quiet"
-  must first wait for the stream in progress to finish.
+  must first wait for the stream in progress to finish. Since shinychat
+  0.5.1 the browser reveals streamed text at a typing pace, so a message
+  keeps growing for a moment after the server has sent all of it.
+- Much of shinychat's behavior is in its JavaScript bundle, which the
+  testthat suite cannot see: what is sanitized, and how tool rows are
+  titled. `tests/manual/scripted-app/` shows how to observe it without an
+  LLM. It replaces `stream_async` on a real `Chat` with a
+  `coro::async_generator()` that yields `ContentToolRequest` objects and the
+  results of the real tools. To compare two shinychat releases, install one
+  into a temporary library and put that library first in `.libPaths()`.
+- `$` on a list matches names partially. A clear plan has `ids` but no
+  `id`, so `plan$id` returns its `ids`. Use `plan[["id"]]` for a field that
+  may be absent.
 - shinytest2 refuses to run without `NOT_CRAN=true` (scripts may
   `Sys.setenv` it themselves).
