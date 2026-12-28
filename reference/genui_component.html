@@ -106,7 +106,8 @@ column names of the active dataset.</p></dd>
 <dd><p><code>function(id, args)</code> returning an <code><a href="https://rstudio.github.io/htmltools/reference/builder.html" class="external-link">htmltools::tag()</a></code> (or tag
 list). <code>id</code> is the fully namespaced module id for this instance; use
 <code>shiny::NS(id)</code> to namespace any embedded inputs and outputs. <code>args</code> is
-the validated argument list; see the "Argument values" section.</p></dd>
+the validated argument list; see the "Argument values" section and the
+"Text from the model" section.</p></dd>
 
 
 <dt id="arg-server">server<a class="anchor" aria-label="anchor" href="#arg-server"></a></dt>
@@ -154,6 +155,19 @@ call came from the model, from <code>update_component</code>, or from
 <li><p>An object is a named list that holds only the fields supplied.</p></li>
 </ul><p>An optional argument that the model omitted or set to null is absent from
 <code>args</code>, so test for it with <code><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null()</a></code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="text-from-the-model">Text from the model<a class="anchor" aria-label="anchor" href="#text-from-the-model"></a></h2>
+
+
+<p>The strings in <code>args</code> are written by the model, and the model may repeat
+text that it read from the data or from the user. Treat them as untrusted.
+htmltools escapes a string that you place in a tag, which is safe. Do not
+pass an argument to <code><a href="https://rstudio.github.io/htmltools/reference/HTML.html" class="external-link">htmltools::HTML()</a></code> or <code><a href="https://rdrr.io/pkg/shiny/man/markdown.html" class="external-link">shiny::markdown()</a></code>: both put
+raw HTML from the string into the page, where it can run scripts. To
+render an argument as Markdown, pass it as a plain string to
+<code><a href="https://posit-dev.github.io/shinychat/r/reference/output_markdown_stream.html" class="external-link">shinychat::output_markdown_stream()</a></code>, which sanitizes it in the browser.
+The Markdown card of <code><a href="genui_components_bslib.html">genui_components_bslib()</a></code> does this.</p>
     </div>
 
     <div class="section level2">

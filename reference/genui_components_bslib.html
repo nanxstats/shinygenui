@@ -77,7 +77,10 @@ strings validated only by the <code>check()</code> hooks.</p></dd>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>When <code>data</code> is supplied, column arguments become enums of the actual
+    <p>The Markdown card shows text that the model wrote. The browser formats it
+with shinychat, which sanitizes raw HTML in it, as it does for the model's
+messages in the chat.</p>
+<p>When <code>data</code> is supplied, column arguments become enums of the actual
 column names, so a hallucinated column is a schema violation the model
 must correct. Each component also validates columns against the live
 data through its <code>check()</code> hook at render time.</p>

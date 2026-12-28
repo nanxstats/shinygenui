@@ -258,6 +258,12 @@ shinychat 0.5.1 in turn requires ellmer \>= 0.5.0.
   `.shiny-chat-messages` and the tool activity rows inside the chat
   container.
 
+Conversation history is explicitly disabled with `history = FALSE`.
+Restoring or branching an ellmer conversation without restoring its
+canvas and registry would leave the model referring to missing or
+unrelated instance ids. Supporting history requires coordinating
+conversation changes with canvas trace replay.
+
 ### Text from the model in the chat
 
 shinychat decides what is trusted by where content comes from. It
@@ -283,15 +289,27 @@ from the R condition. Its message quotes the value that dispatch
 rejected. shinychat shows the failed call and the message as code blocks
 inside sanitized content, under the title from the tool’s definition.
 
-This covers the chat only. On the canvas, each component’s `ui` function
-decides how its arguments are rendered. htmltools escapes text by
-default.
+### Text from the model on the canvas
 
-Conversation history is explicitly disabled with `history = FALSE`.
-Restoring or branching an ellmer conversation without restoring its
-canvas and registry would leave the model referring to missing or
-unrelated instance ids. Supporting history requires coordinating
-conversation changes with canvas trace replay.
+On the canvas, each component’s `ui` function decides how its arguments
+are rendered. htmltools escapes a string that is placed in a tag, so a
+component is safe unless it opts out.
+[`htmltools::HTML()`](https://rstudio.github.io/htmltools/reference/HTML.html)
+and [`shiny::markdown()`](https://rdrr.io/pkg/shiny/man/markdown.html)
+opt out: both put raw HTML from the string into the page, where an event
+handler can run a script. A component must not pass an argument to
+either.
+
+The starter `markdown_card` is the one component that formats text from
+the model. It passes the text as a plain string to shinychat’s
+`output_markdown_stream()`. shinychat treats a plain string as
+untrusted, so the browser formats the markdown and applies the same
+sanitization as for the model’s messages in the chat. This works on a
+canvas without a chat, such as one rebuilt by
+[`genui_replay()`](https://nanx.me/shinygenui/reference/genui_replay.md),
+because the element brings shinychat’s dependencies with it.
+[`?genui_component`](https://nanx.me/shinygenui/reference/genui_component.md)
+tells component authors to do the same.
 
 ## Confirmed scope
 

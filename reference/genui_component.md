@@ -56,7 +56,7 @@ genui_component(
   (or tag list). `id` is the fully namespaced module id for this
   instance; use `shiny::NS(id)` to namespace any embedded inputs and
   outputs. `args` is the validated argument list; see the "Argument
-  values" section.
+  values" section and the "Text from the model" section.
 
 - server:
 
@@ -110,6 +110,21 @@ call came from the model, from `update_component`, or from
 An optional argument that the model omitted or set to null is absent
 from `args`, so test for it with
 [`is.null()`](https://rdrr.io/r/base/NULL.html).
+
+## Text from the model
+
+The strings in `args` are written by the model, and the model may repeat
+text that it read from the data or from the user. Treat them as
+untrusted. htmltools escapes a string that you place in a tag, which is
+safe. Do not pass an argument to
+[`htmltools::HTML()`](https://rstudio.github.io/htmltools/reference/HTML.html)
+or [`shiny::markdown()`](https://rdrr.io/pkg/shiny/man/markdown.html):
+both put raw HTML from the string into the page, where it can run
+scripts. To render an argument as Markdown, pass it as a plain string to
+[`shinychat::output_markdown_stream()`](https://posit-dev.github.io/shinychat/r/reference/output_markdown_stream.html),
+which sanitizes it in the browser. The Markdown card of
+[`genui_components_bslib()`](https://nanx.me/shinygenui/reference/genui_components_bslib.md)
+does this.
 
 ## Examples
 
